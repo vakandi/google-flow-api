@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+"use strict";
+
+const { execSync, spawn } = require("child_process");
+const path = require("path");
+const fs = require("fs");
+
+const ROOT = path.resolve(__dirname, "..");
+const SERVER = path.join(ROOT, "server.py");
+
+function log(msg) {
+  process.stderr.write(`\x1b[36m[google-flow-api]\x1b[0m ${msg}\n`);
+}
+
+function findPython() {
+  for (const cmd of ["python3", "python"]) {
+    try {
+      const out = execSync(
+        `${cmd} -c "import sys;print('%d.%d' % sys.version_info[:2])"`,
+        { encoding: "utf-8", timeout: 5000, stdio: ["pipe", "pipe", "pipe"] }
+      ).trim();
+      const [major, minor] = out.split(".").map(Number);
+      if (major >= 3 && minor >= 10) return cmd;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+function checkDeps(python) {
+  const probe =
+    "import mcp, requests, browser_cookie3, playwright; print('ok')";
+  try {
+    execSync(`${python} -c "${probe}"`, { stdio: "ignore", timeout: 8000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function main() {
+  const python = findPython();
+  if (!python) {
+    process.stderr.write("Python 3.10+ is required to run google-flow-api-mcp\n");
+    process.exit(1);
+  }
+  if (!checkDeps(python)) {
+    log("Python dependencies missing — running postinstall.js");
+    try {
+      execSync(`node "${path.join(ROOT, "postinstall.js")}"`, { stdio: "inherit" });
+    } catch {
+      process.stderr.write(
+        `pip install failed. Run: ${python} -m pip install mcp requests browser_cookie3 playwright\n`
+      );
+      process.exit(1);
+    }
+  }
+  if (!fs.existsSync(SERVER)) {
+    process.stderr.write(`server.py not found at ${SERVER}\n`);
+    process.exit(1);
+  }
+  const child = spawn(python, [SERVER, ...process.argv.slice(2)], {
+    stdio: "inherit",
+    cwd: ROOT,
+    env: process.env,
+  });
+  child.on("error", (err) => {
+    process.stderr.write(`failed to start: ${err.message}\n`);
+    process.exit(1);
+  });
+  child.on("exit", (code) => process.exit(code ?? 1));
+  for (const sig of ["SIGINT", "SIGTERM"]) {
+    process.on(sig, () => child.kill(sig));
+  }
+}
+
+main();

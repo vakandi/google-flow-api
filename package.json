@@ -1,0 +1,47 @@
+{
+  "name": "google-flow-api-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Google Flow (flow.google.com) \u2014 Nano Banana Pro images and Omni video through the real Flow RPCs, with automatic re-login from the machine's browser cookies",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "google-flow",
+    "nano-banana",
+    "image-generation",
+    "video-generation",
+    "flow.google.com",
+    "claude-desktop",
+    "cursor",
+    "npx"
+  ],
+  "author": "Wael Bousfira",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vakandi/google-flow-api.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "google-flow-api": "bin/google-flow-api"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "postinstall.js",
+    "server.py",
+    "cookies.py",
+    "flow_api/",
+    "auth_lab/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "postinstall": "node postinstall.js",
+    "prepack": "node scripts/clean-pycache.js"
+  }
+}

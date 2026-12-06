@@ -1,0 +1,16 @@
+.git/
+.github/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.*
+venv/
+.venv/
+node_modules/
+*.tgz
+.codegraph/
+.team-mode/
+out/
+review/
+research/
